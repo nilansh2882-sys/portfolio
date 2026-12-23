@@ -281,6 +281,145 @@ function GithubColumn() {
   );
 }
 
+
+type ContributionDay = { date: string; count: number; level: number };
+type ActivitySnapshot = {
+  updatedAt: string;
+  github: { username: string; total: number; contributions: ContributionDay[] };
+  leetcode: {
+    username: string;
+    totalSolved: number;
+    easySolved: number;
+    mediumSolved: number;
+    hardSolved: number;
+    streak: number;
+    activeDays: number;
+    contributions: ContributionDay[];
+  };
+};
+
+function ActivityHeatmap({
+  label,
+  days,
+  total,
+}: {
+  label: string;
+  days: ContributionDay[];
+  total: number;
+}) {
+  const byDate = new Map(days.map((day) => [day.date, day]));
+  const today = new Date();
+  const end = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - 363);
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+  const cells: ContributionDay[] = [];
+  for (let cursor = new Date(start); cursor <= end; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
+    const date = cursor.toISOString().slice(0, 10);
+    cells.push(byDate.get(date) ?? { date, count: 0, level: 0 });
+  }
+  const weeks: ContributionDay[][] = [];
+  for (let index = 0; index < cells.length; index += 7) {
+    weeks.push(cells.slice(index, index + 7));
+  }
+
+  return (
+    <div className="activity-calendar">
+      <div className="activity-calendar-heading">
+        <span>{label}</span>
+        <strong>{total.toLocaleString("en-IN")} contributions</strong>
+      </div>
+      <div className="activity-months" aria-hidden="true">
+        <span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span>
+      </div>
+      <div className="activity-grid" role="img" aria-label={`${label}: ${total} contributions in the last year`}>
+        {weeks.map((week, weekIndex) => (
+          <div className="activity-week" key={weekIndex}>
+            {week.map((day) => (
+              <span
+                className={`activity-cell activity-level-${Math.max(0, Math.min(4, day.level))}`}
+                key={day.date}
+                title={`${day.count} on ${day.date}`}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="activity-legend">
+        <span>Less</span>
+        {[0, 1, 2, 3, 4].map((level) => <i className={`activity-cell activity-level-${level}`} key={level} />)}
+        <span>More</span>
+      </div>
+    </div>
+  );
+}
+
+function ActivitySection() {
+  const [snapshot, setSnapshot] = useState<ActivitySnapshot | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/data/activity.json", { signal: controller.signal, cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Activity data is not available yet.");
+        return response.json() as Promise<ActivitySnapshot>;
+      })
+      .then(setSnapshot)
+      .catch(() => setSnapshot(null))
+      .finally(() => setLoading(false));
+    return () => controller.abort();
+  }, []);
+
+  return (
+    <section className="activity-section" id="activity">
+      <SectionHeading
+        kicker="Consistency, not just streaks"
+        title="A year in code."
+        note="Daily activity from GitHub and LeetCode, refreshed automatically."
+      />
+      {loading ? (
+        <p className="activity-status">Loading contribution history…</p>
+      ) : snapshot ? (
+        <div className="activity-panels">
+          <article className="activity-card">
+            <div className="activity-card-top">
+              <span className="activity-platform-mark github-platform-mark"><GithubIcon /></span>
+              <div><p className="eyebrow">GitHub</p><h3>Building in public</h3></div>
+              <a href={profile.githubUrl} target="_blank" rel="noreferrer">Profile ↗</a>
+            </div>
+            <ActivityHeatmap label="GitHub activity" days={snapshot.github.contributions} total={snapshot.github.total} />
+          </article>
+          <article className="activity-card">
+            <div className="activity-card-top">
+              <span className="activity-platform-mark leetcode-platform-mark">LC</span>
+              <div><p className="eyebrow">LeetCode</p><h3>Problem solving</h3></div>
+              <a href="https://leetcode.com/u/nilansh2882/" target="_blank" rel="noreferrer">Profile ↗</a>
+            </div>
+            <div className="leetcode-stats">
+              <div><strong>{snapshot.leetcode.totalSolved}</strong><span>solved</span></div>
+              <div><strong>{snapshot.leetcode.streak}</strong><span>day streak</span></div>
+              <div><strong>{snapshot.leetcode.activeDays}</strong><span>active days</span></div>
+            </div>
+            <div className="difficulty-stats">
+              <span><i className="difficulty-easy" /> Easy <strong>{snapshot.leetcode.easySolved}</strong></span>
+              <span><i className="difficulty-medium" /> Medium <strong>{snapshot.leetcode.mediumSolved}</strong></span>
+              <span><i className="difficulty-hard" /> Hard <strong>{snapshot.leetcode.hardSolved}</strong></span>
+            </div>
+            <ActivityHeatmap label="LeetCode submissions" days={snapshot.leetcode.contributions} total={snapshot.leetcode.contributions.reduce((sum, day) => sum + day.count, 0)} />
+          </article>
+          <p className="activity-updated">Last automated update: {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(new Date(snapshot.updatedAt))}</p>
+        </div>
+      ) : (
+        <div className="activity-empty">
+          <strong>Activity tracking is being set up.</strong>
+          <span>The first snapshot will appear after the scheduled workflow runs.</span>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function MilestonesSection() {
   return (
     <section className="milestones-section" id="milestones">
@@ -317,6 +456,7 @@ function App() {
         </a>
         <nav className="main-nav" aria-label="Main navigation">
           <a href="#work">Selected work</a>
+          <a href="#activity">Activity</a>
           <a href="#milestones">Milestones</a>
         </nav>
         <a className="header-github" href={profile.githubUrl} target="_blank" rel="noreferrer">
@@ -364,6 +504,8 @@ function App() {
               {projects.map((project) => <ProjectCard key={project.number} project={project} />)}
             </div>
           </section>
+
+          <ActivitySection />
 
           <MilestonesSection />
 

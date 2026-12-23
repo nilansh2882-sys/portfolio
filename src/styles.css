@@ -1515,3 +1515,199 @@ a:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Contribution activity */
+.activity-section {
+  margin-top: 48px;
+}
+.activity-panels {
+  display: grid;
+  gap: 12px;
+}
+.activity-card {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid rgba(30, 45, 40, 0.1);
+  border-radius: 15px;
+  background: rgba(251, 250, 246, 0.9);
+}
+.activity-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.activity-platform-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 10px;
+}
+.activity-platform-mark svg {
+  width: 20px;
+  height: 20px;
+}
+.github-platform-mark {
+  background: #e6eee7;
+  color: #315d4b;
+}
+.leetcode-platform-mark {
+  background: #f5eadc;
+  color: #a96e36;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+.activity-card-top > div {
+  min-width: 0;
+}
+.activity-card-top .eyebrow {
+  margin: 0 0 2px;
+}
+.activity-card-top h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 14px;
+  letter-spacing: -0.04em;
+}
+.activity-card-top > a {
+  margin-left: auto;
+  color: #527763;
+  font-size: 9px;
+  white-space: nowrap;
+}
+.activity-calendar {
+  margin-top: 17px;
+  overflow: hidden;
+}
+.activity-calendar-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 9px;
+  color: #6d786f;
+  font-size: 9px;
+}
+.activity-calendar-heading strong {
+  color: #33483d;
+  font-weight: 600;
+}
+.activity-months {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 0 5px 1px;
+  color: #879188;
+  font-family: var(--mono);
+  font-size: 7px;
+}
+.activity-grid {
+  display: flex;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 3px;
+  scrollbar-width: thin;
+}
+.activity-week {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-rows: repeat(7, 9px);
+  gap: 3px;
+}
+.activity-cell {
+  width: 9px;
+  height: 9px;
+  display: block;
+  border-radius: 2px;
+  background: #e9ece5;
+}
+.activity-level-1 { background: #c4d9c8; }
+.activity-level-2 { background: #8fb99d; }
+.activity-level-3 { background: #5e9475; }
+.activity-level-4 { background: #285c46; }
+.activity-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 7px;
+  color: #879188;
+  font-size: 7px;
+}
+.activity-legend span:first-child { margin-right: 2px; }
+.activity-legend span:last-child { margin-left: 2px; }
+.leetcode-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-top: 16px;
+}
+.leetcode-stats div {
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: #f0f1e9;
+}
+.leetcode-stats strong {
+  color: #2c493b;
+  font-family: var(--display);
+  font-size: 18px;
+  letter-spacing: -0.05em;
+}
+.leetcode-stats span {
+  color: #778078;
+  font-size: 8px;
+}
+.difficulty-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 13px;
+  margin-top: 11px;
+  color: #758078;
+  font-size: 8px;
+}
+.difficulty-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.difficulty-stats strong {
+  color: #33483d;
+  font-weight: 600;
+}
+.difficulty-stats i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.difficulty-easy { background: #5a9b72; }
+.difficulty-medium { background: #d49a4e; }
+.difficulty-hard { background: #c36b5b; }
+.activity-status,
+.activity-empty {
+  color: #718078;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.activity-empty {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+  border: 1px dashed rgba(30, 45, 40, 0.2);
+  border-radius: 13px;
+  background: rgba(251, 250, 246, 0.6);
+}
+.activity-empty strong { color: #33483d; }
+.activity-updated {
+  margin: 0;
+  color: #899289;
+  font-size: 8px;
+  text-align: right;
+}
+@media (max-width: 440px) {
+  .activity-card { padding: 13px; }
+  .activity-week { grid-template-rows: repeat(7, 8px); gap: 2px; }
+  .activity-cell { width: 8px; height: 8px; }
+}

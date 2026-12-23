@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { milestones, profile, projects, type Project } from "./content";
+import { milestones, profile, projects, skillGroups, type Project } from "./content";
 import {
   loadGithubSnapshot,
   type GithubRepository,
@@ -455,7 +455,8 @@ function App() {
           <span>Nilansh Gupta</span>
         </a>
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="#work">Selected work</a>
+          <a href="#skills">Skills</a>
+          <a href="#work">Projects</a>
           <a href="#activity">Activity</a>
           <a href="#milestones">Milestones</a>
         </nav>
@@ -470,11 +471,10 @@ function App() {
             <div className="hero-overline">
               <span className="availability-dot" /> {profile.availability}
             </div>
-            <p className="hero-kicker">Data · ML · Practical AI</p>
+            <p className="hero-kicker">Software · AI · Full-stack</p>
             <h1 id="hero-title">Turning data into <em>useful things.</em></h1>
             <p className="hero-description">
-              I’m {profile.name}, a B.Tech student at Invertis University. I’m learning to
-              find patterns in data and build simple tools around ML workflows.
+              I’m {profile.name}, a B.Tech CSE student at Invertis University. I build practical web applications, explore machine-learning workflows, and enjoy solving problems with software.
             </p>
             <div className="hero-actions">
               <a className="button button-primary" href="#work">
@@ -494,11 +494,29 @@ function App() {
             </div>
           </section>
 
+          <section className="skills-section" id="skills">
+            <SectionHeading
+              kicker="Technical toolkit"
+              title="Tools I work with."
+              note="Technologies I’ve used across coursework and personal or team projects."
+            />
+            <div className="skills-grid">
+              {skillGroups.map((group) => (
+                <article className="skill-group" key={group.label}>
+                  <h3>{group.label}</h3>
+                  <ul className="skill-tags">
+                    {group.skills.map((skill) => <li key={skill}>{skill}</li>)}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </section>
+
           <section className="work-section" id="work">
             <SectionHeading
               kicker="Selected projects"
-              title="Work in progress."
-              note="A few things I’ve built while learning to work with data and models."
+              title="Things I’ve built."
+              note="Full-stack applications, data projects, and practical machine-learning experiments."
             />
             <div className="project-list">
               {projects.map((project) => <ProjectCard key={project.number} project={project} />)}
@@ -512,9 +530,9 @@ function App() {
           <section className="closing-card" id="contact">
             <span className="closing-orbit" aria-hidden="true" />
             <p className="eyebrow">Currently learning</p>
-            <h2>Data analysis, ML workflows, and useful AI integrations.</h2>
+            <h2>Software engineering, practical AI, and meaningful projects.</h2>
             <p>
-              Looking for a place to learn, contribute, and make practical things with data.
+              Looking for opportunities to learn from developers, contribute to real software, and build useful applications.
             </p>
             <a className="button button-light" href={profile.linkedInUrl} target="_blank" rel="noreferrer">
               Say hello on LinkedIn <ArrowIcon diagonal />
@@ -526,10 +544,10 @@ function App() {
           <GithubColumn />
           <section className="focus-panel">
             <p className="eyebrow">Current focus</p>
-            <h2>Curious about the whole path.</h2>
-            <div className="focus-step"><span>01</span><p>Clean and understand the data</p></div>
-            <div className="focus-step"><span>02</span><p>Try a useful model or workflow</p></div>
-            <div className="focus-step"><span>03</span><p>Make the result easy to use</p></div>
+            <h2>Build, understand, improve.</h2>
+            <div className="focus-step"><span>01</span><p>Understand the problem and design the solution</p></div>
+            <div className="focus-step"><span>02</span><p>Build the application and connect its data</p></div>
+            <div className="focus-step"><span>03</span><p>Test, refine, and make it useful</p></div>
           </section>
           <a className="linkedin-card" href={profile.linkedInUrl} target="_blank" rel="noreferrer">
             <span className="linkedin-symbol">in</span>
@@ -541,7 +559,7 @@ function App() {
 
       <footer className="site-footer">
         <span>© {new Date().getFullYear()} {profile.name}</span>
-        <span>Built around data, learning, and small useful tools.</span>
+        <span>Built with curiosity, code, and continuous learning.</span>
         <a href="#top">Back to top ↑</a>
       </footer>
     </div>

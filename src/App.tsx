@@ -1,0 +1,409 @@
+import { useEffect, useState } from "react";
+import { milestones, profile, projects, type Project } from "./content";
+import {
+  loadGithubSnapshot,
+  type GithubRepository,
+  type GithubSnapshot,
+} from "./github";
+
+type GithubState =
+  | { status: "loading" }
+  | { status: "ready"; snapshot: GithubSnapshot }
+  | { status: "error"; message: string };
+
+function ArrowIcon({ diagonal = false }: { diagonal?: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className="arrow-icon"
+      viewBox="0 0 20 20"
+      fill="none"
+    >
+      {diagonal ? (
+        <path d="M5 15 15 5M6 5h9v9" />
+      ) : (
+        <path d="M3 10h13m-5-5 5 5-5 5" />
+      )}
+    </svg>
+  );
+}
+
+function StarIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+      <path d="m8 1.3 1.8 3.8 4.2.6-3 2.9.7 4.2L8 10.8l-3.7 2 .7-4.2L2 5.7l4.2-.6L8 1.3Z" />
+    </svg>
+  );
+}
+
+function GithubIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 .8a11.2 11.2 0 0 0-3.54 21.82c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 .1.7 2.63 4.2 1.87.1-.73.4-1.23.73-1.51-2.5-.28-5.13-1.25-5.13-5.55 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.08 1.15a10.7 10.7 0 0 1 5.6 0c2.14-1.45 3.08-1.15 3.08-1.15.62 1.55.23 2.7.11 2.98.72.8 1.16 1.8 1.16 3.02 0 4.31-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z" />
+    </svg>
+  );
+}
+
+function SectionHeading({
+  kicker,
+  title,
+  note,
+}: {
+  kicker: string;
+  title: string;
+  note?: string;
+}) {
+  return (
+    <div className="section-heading">
+      <div>
+        <p className="eyebrow">{kicker}</p>
+        <h2>{title}</h2>
+      </div>
+      {note ? <p className="section-note">{note}</p> : null}
+    </div>
+  );
+}
+
+function ProjectArt({ project }: { project: Project }) {
+  if (project.visual === "recommendation") {
+    return (
+      <div className="project-art project-art--recommendation" aria-hidden="true">
+        <div className="art-film-card art-film-card--one"><span>01</span></div>
+        <div className="art-film-card art-film-card--two"><span>02</span></div>
+        <div className="art-film-card art-film-card--three"><span>03</span></div>
+        <div className="art-connection art-connection--one" />
+        <div className="art-connection art-connection--two" />
+        <span className="art-label">similarity map</span>
+      </div>
+    );
+  }
+
+  if (project.visual === "prediction") {
+    return (
+      <div className="project-art project-art--prediction" aria-hidden="true">
+        <div className="art-chart">
+          <span className="chart-bar chart-bar--small" />
+          <span className="chart-bar chart-bar--medium" />
+          <span className="chart-bar chart-bar--tall" />
+          <span className="chart-bar chart-bar--higher" />
+          <svg viewBox="0 0 220 100" preserveAspectRatio="none">
+            <path d="M4 82 62 68 111 72 163 38 216 18" />
+            <circle cx="62" cy="68" r="4" />
+            <circle cx="111" cy="72" r="4" />
+            <circle cx="163" cy="38" r="4" />
+          </svg>
+        </div>
+        <span className="art-label">features → model</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="project-art project-art--billing" aria-hidden="true">
+      <div className="invoice-sheet">
+        <div className="invoice-topline"><span /><span /></div>
+        <div className="invoice-row"><span /><i /></div>
+        <div className="invoice-row"><span /><i /></div>
+        <div className="invoice-row"><span /><i /></div>
+        <div className="invoice-total"><span /><strong /></div>
+      </div>
+      <span className="art-label">invoice / saved</span>
+    </div>
+  );
+}
+
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <article className="project-card">
+      <ProjectArt project={project} />
+      <div className="project-copy">
+        <div className="project-meta">
+          <span>{project.category}</span>
+          <span className="project-number">{project.number}</span>
+        </div>
+        <h3>{project.title}</h3>
+        <p className="project-summary">{project.summary}</p>
+        <p className="project-details">{project.details}</p>
+        <ul className="tag-list" aria-label={`${project.title} technologies`}>
+          {project.technologies.map((technology) => (
+            <li key={technology}>{technology}</li>
+          ))}
+        </ul>
+        <a
+          className="text-link"
+          href={project.repoUrl}
+          target="_blank"
+          rel="noreferrer"
+        >
+          See the repository <ArrowIcon diagonal />
+        </a>
+      </div>
+    </article>
+  );
+}
+
+function formatUpdatedDate(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Recent update";
+  return `Updated ${new Intl.DateTimeFormat("en-IN", {
+    month: "short",
+    year: "numeric",
+  }).format(date)}`;
+}
+
+function RepositoryRow({ repository }: { repository: GithubRepository }) {
+  return (
+    <a
+      className="repository-row"
+      href={repository.htmlUrl}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <span className="repository-icon" aria-hidden="true">⌘</span>
+      <span className="repository-main">
+        <span className="repository-name-line">
+          <strong>{repository.name}</strong>
+          {repository.isFork ? <span className="fork-label">fork</span> : null}
+        </span>
+        <span className="repository-description">{repository.description}</span>
+        <span className="repository-stats">
+          {repository.language ? <span>{repository.language}</span> : null}
+          <span className="repo-stars"><StarIcon /> {repository.stars}</span>
+          <span>{formatUpdatedDate(repository.pushedAt)}</span>
+        </span>
+      </span>
+      <ArrowIcon diagonal />
+    </a>
+  );
+}
+
+function GithubColumn() {
+  const [state, setState] = useState<GithubState>({ status: "loading" });
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setState({ status: "loading" });
+
+    void loadGithubSnapshot(profile.githubUsername, controller.signal)
+      .then((snapshot) => setState({ status: "ready", snapshot }))
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setState({
+          status: "error",
+          message:
+            error instanceof Error
+              ? error.message
+              : "GitHub data could not be loaded. Try again.",
+        });
+      });
+
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  return (
+    <section className="github-panel" aria-labelledby="github-title">
+      <div className="github-panel-top">
+        <div className="github-title-wrap">
+          <span className="github-mark"><GithubIcon /></span>
+          <div>
+            <p className="eyebrow">Live from GitHub</p>
+            <h2 id="github-title">Code shelf</h2>
+          </div>
+        </div>
+        <button
+          className="icon-button"
+          type="button"
+          onClick={() => setReloadKey((current) => current + 1)}
+          aria-label="Refresh GitHub repositories"
+          title="Refresh repositories"
+        >
+          ↻
+        </button>
+      </div>
+
+      {state.status === "loading" ? (
+        <div className="github-loading" role="status" aria-live="polite">
+          <span className="loading-dot" /> Loading public repositories…
+        </div>
+      ) : null}
+
+      {state.status === "error" ? (
+        <div className="github-error" role="status">
+          <p>{state.message}</p>
+          <a href={profile.githubUrl} target="_blank" rel="noreferrer">
+            Open GitHub profile <ArrowIcon diagonal />
+          </a>
+        </div>
+      ) : null}
+
+      {state.status === "ready" ? (
+        <>
+          <div className="github-profile-row">
+            <img
+              className="github-avatar"
+              src={state.snapshot.profile.avatarUrl}
+              alt=""
+              width="44"
+              height="44"
+            />
+            <div>
+              <strong>{state.snapshot.profile.name}</strong>
+              <a href={state.snapshot.profile.profileUrl} target="_blank" rel="noreferrer">
+                @{state.snapshot.profile.login}
+              </a>
+            </div>
+          </div>
+          <div className="github-counts">
+            <span><strong>{state.snapshot.profile.publicRepos}</strong> public repos</span>
+            <span><strong>{state.snapshot.profile.followers}</strong> followers</span>
+          </div>
+          <div className="repository-list">
+            {state.snapshot.repositories.slice(0, 5).map((repository) => (
+              <RepositoryRow key={repository.htmlUrl} repository={repository} />
+            ))}
+            {state.snapshot.repositories.length === 0 ? (
+              <p className="empty-repositories">No public repositories yet.</p>
+            ) : null}
+          </div>
+          <a
+            className="github-all-link"
+            href={state.snapshot.profile.profileUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            View all repositories <ArrowIcon diagonal />
+          </a>
+          <p className="github-refresh-note">Public repositories refresh when this page opens.</p>
+        </>
+      ) : null}
+    </section>
+  );
+}
+
+function MilestonesSection() {
+  return (
+    <section className="milestones-section" id="milestones">
+      <SectionHeading
+        kicker="The timeline"
+        title="Small steps, real progress."
+        note="Education, work, and learning milestones so far."
+      />
+      <div className="milestone-list">
+        {milestones.map((milestone) => (
+          <article className="milestone" key={milestone.title}>
+            <span className="milestone-marker">{milestone.marker}</span>
+            <div className="milestone-content">
+              <div className="milestone-label">{milestone.label}</div>
+              <h3>{milestone.title}</h3>
+              <p className="milestone-organization">{milestone.organization}</p>
+              <p className="milestone-description">{milestone.description}</p>
+            </div>
+            <span className="milestone-arrow" aria-hidden="true">↗</span>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function App() {
+  return (
+    <div className="site-shell">
+      <header className="site-header">
+        <a className="wordmark" href="#top" aria-label="Nilansh Gupta, back to top">
+          <span className="wordmark-monogram">NG</span>
+          <span>Nilansh Gupta</span>
+        </a>
+        <nav className="main-nav" aria-label="Main navigation">
+          <a href="#work">Selected work</a>
+          <a href="#milestones">Milestones</a>
+        </nav>
+        <a className="header-github" href={profile.githubUrl} target="_blank" rel="noreferrer">
+          <GithubIcon /> <span>GitHub</span> <ArrowIcon diagonal />
+        </a>
+      </header>
+
+      <div className="page-grid" id="top">
+        <main>
+          <section className="hero-section" aria-labelledby="hero-title">
+            <div className="hero-overline">
+              <span className="availability-dot" /> {profile.availability}
+            </div>
+            <p className="hero-kicker">Data · ML · Practical AI</p>
+            <h1 id="hero-title">Turning data into <em>useful things.</em></h1>
+            <p className="hero-description">
+              I’m {profile.name}, a B.Tech student at Invertis University. I’m learning to
+              find patterns in data and build simple tools around ML workflows.
+            </p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#work">
+                Explore my work <ArrowIcon />
+              </a>
+              <a className="button button-secondary" href={profile.linkedInUrl} target="_blank" rel="noreferrer">
+                Connect on LinkedIn <ArrowIcon diagonal />
+              </a>
+            </div>
+            <div className="hero-footnote">
+              <span>{profile.location}</span>
+              <span className="footnote-divider" />
+              <span>{profile.educationDates}</span>
+            </div>
+            <div className="hero-stamp" aria-hidden="true">
+              <span>DATA</span><b>↘</b><span>INSIGHT</span>
+            </div>
+          </section>
+
+          <section className="work-section" id="work">
+            <SectionHeading
+              kicker="Selected projects"
+              title="Work in progress."
+              note="A few things I’ve built while learning to work with data and models."
+            />
+            <div className="project-list">
+              {projects.map((project) => <ProjectCard key={project.number} project={project} />)}
+            </div>
+          </section>
+
+          <MilestonesSection />
+
+          <section className="closing-card" id="contact">
+            <span className="closing-orbit" aria-hidden="true" />
+            <p className="eyebrow">Currently learning</p>
+            <h2>Data analysis, ML workflows, and useful AI integrations.</h2>
+            <p>
+              Looking for a place to learn, contribute, and make practical things with data.
+            </p>
+            <a className="button button-light" href={profile.linkedInUrl} target="_blank" rel="noreferrer">
+              Say hello on LinkedIn <ArrowIcon diagonal />
+            </a>
+          </section>
+        </main>
+
+        <aside className="sidebar" aria-label="GitHub and current focus">
+          <GithubColumn />
+          <section className="focus-panel">
+            <p className="eyebrow">Current focus</p>
+            <h2>Curious about the whole path.</h2>
+            <div className="focus-step"><span>01</span><p>Clean and understand the data</p></div>
+            <div className="focus-step"><span>02</span><p>Try a useful model or workflow</p></div>
+            <div className="focus-step"><span>03</span><p>Make the result easy to use</p></div>
+          </section>
+          <a className="linkedin-card" href={profile.linkedInUrl} target="_blank" rel="noreferrer">
+            <span className="linkedin-symbol">in</span>
+            <span><strong>More about me</strong><small>LinkedIn profile</small></span>
+            <ArrowIcon diagonal />
+          </a>
+        </aside>
+      </div>
+
+      <footer className="site-footer">
+        <span>© {new Date().getFullYear()} {profile.name}</span>
+        <span>Built around data, learning, and small useful tools.</span>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+    </div>
+  );
+}
+
+export default App;

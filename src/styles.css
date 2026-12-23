@@ -2300,3 +2300,55 @@ body {
     color: #c0ccc3;
   }
 }
+
+
+/* Skills section */
+.skills-section {
+  margin-top: 40px;
+}
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+.skill-group {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #1a251f;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+}
+.skill-group h3 {
+  margin: 0 0 12px;
+  color: #edf3ed;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.skill-tags li {
+  padding: 6px 9px;
+  border: 1px solid rgba(151, 196, 166, 0.2);
+  border-radius: 999px;
+  background: #293b30;
+  color: #c5e0cd;
+  font-size: 10px;
+  font-weight: 650;
+}
+@media (max-width: 520px) {
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+  .skill-group {
+    padding: 14px;
+  }
+}

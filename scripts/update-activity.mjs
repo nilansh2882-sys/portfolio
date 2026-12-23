@@ -58,6 +58,8 @@ async function getGithubActivity() {
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      Referer: `https://leetcode.com/${leetcodeUsername}/`,
+      Origin: "https://leetcode.com",
     },
     body: JSON.stringify({
       query,

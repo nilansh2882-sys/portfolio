@@ -23,6 +23,8 @@ jobs:
         with:
           node-version: 22
       - name: Fetch public activity
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/update-activity.mjs
       - name: Commit refreshed snapshot
         run: |

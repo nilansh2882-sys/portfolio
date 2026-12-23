@@ -29,20 +29,66 @@ function normalizeLevel(count, maxCount) {
 }
 
 async function getGithubActivity() {
-  const data = await getJson(
-    `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(githubUsername)}?y=last`,
-  );
-  if (!Array.isArray(data.contributions)) {
-    throw new Error("GitHub contribution API returned an unexpected response.");
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) throw new Error("GITHUB_TOKEN is required to read the GitHub contribution calendar.");
+
+  const to = new Date();
+  const from = new Date(to);
+  from.setUTCFullYear(from.getUTCFullYear() - 1);
+  const query = `
+    query contributionCalendar($username: String!, $from: DateTime!, $to: DateTime!) {
+      user(login: $username) {
+        contributionsCollection(from: $from, to: $to) {
+          contributionCalendar {
+            totalContributions
+            weeks {
+              contributionDays {
+                date
+                contributionCount
+                contributionLevel
+              }
+            }
+          }
+        }
+      }
+    }
+  `;
+  const result = await getJson("https://api.github.com/graphql", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      query,
+      variables: {
+        username: githubUsername,
+        from: from.toISOString(),
+        to: to.toISOString(),
+      },
+    }),
+  });
+  const calendar = result?.data?.user?.contributionsCollection?.contributionCalendar;
+  if (!calendar) {
+    throw new Error(result?.errors?.[0]?.message || "GitHub contribution calendar was unavailable.");
   }
-  const maxCount = Math.max(0, ...data.contributions.map((day) => Number(day.count) || 0));
-  const contributions = data.contributions.map((day) => ({
+  const rawDays = calendar.weeks.flatMap((week) => week.contributionDays);
+  const contributions = rawDays.map((day) => ({
     date: day.date,
-    count: Number(day.count) || 0,
-    level: normalizeLevel(Number(day.count) || 0, maxCount),
+    count: Number(day.contributionCount) || 0,
+    level: ({
+      NONE: 0,
+      FIRST_QUARTILE: 1,
+      SECOND_QUARTILE: 2,
+      THIRD_QUARTILE: 3,
+      FOURTH_QUARTILE: 4,
+    })[day.contributionLevel] ?? 0,
   }));
-  const total = contributions.reduce((sum, day) => sum + day.count, 0);
-  return { username: githubUsername, total, contributions };
+  return {
+    username: githubUsername,
+    total: Number(calendar.totalContributions) || 0,
+    contributions,
+  };
 }
 
 async function getLeetCodeActivity() {

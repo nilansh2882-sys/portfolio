@@ -1721,3 +1721,366 @@ a:focus-visible {
   .milestones-section { order: 5; }
   .closing-card { order: 6; }
 }
+
+
+/* UI refinement: clearer type, steadier spacing, and usable mobile navigation */
+:root {
+  --muted: #626f67;
+  --line: rgba(30, 45, 40, 0.14);
+}
+
+.site-shell {
+  width: min(1160px, calc(100% - 64px));
+}
+
+.site-header {
+  min-height: 72px;
+}
+
+.main-nav {
+  gap: 26px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.main-nav a {
+  padding: 8px 0;
+}
+
+.page-grid {
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 22px;
+  padding-top: 22px;
+}
+
+.hero-section {
+  min-height: 350px;
+  padding: 34px 38px 30px;
+}
+
+.hero-kicker {
+  margin-top: 26px;
+}
+
+.hero-description {
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.button {
+  min-height: 41px;
+  padding-inline: 15px;
+  font-size: 12px;
+}
+
+.work-section,
+.milestones-section,
+.activity-section {
+  margin-top: 40px;
+}
+
+.section-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading h2 {
+  font-size: clamp(26px, 3vw, 35px);
+}
+
+.section-note {
+  max-width: 260px;
+  font-size: 11px;
+}
+
+.project-list {
+  gap: 14px;
+}
+
+.project-card {
+  border-radius: 14px;
+  box-shadow: 0 5px 18px rgba(33, 49, 41, 0.035);
+}
+
+.project-art {
+  height: 126px;
+}
+
+.project-copy {
+  padding: 16px;
+}
+
+.project-meta {
+  font-size: 8px;
+}
+
+.project-copy h3 {
+  font-size: 17px;
+}
+
+.project-summary {
+  font-size: 11px;
+}
+
+.project-details {
+  min-height: 56px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.tag-list li {
+  padding: 6px 8px;
+  font-size: 9px;
+}
+
+.text-link {
+  font-size: 10px;
+}
+
+.github-panel,
+.focus-panel,
+.activity-card {
+  border-color: var(--line);
+  box-shadow: 0 5px 18px rgba(33, 49, 41, 0.035);
+}
+
+.github-panel {
+  padding: 17px;
+}
+
+.github-panel h2 {
+  font-size: 20px;
+}
+
+.repository-name-line strong {
+  font-size: 11px;
+}
+
+.repository-description {
+  font-size: 10px;
+}
+
+.repository-stats,
+.github-counts {
+  font-size: 8px;
+}
+
+.github-refresh-note {
+  font-size: 8px;
+}
+
+.focus-panel {
+  padding: 17px;
+}
+
+.focus-step p {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.activity-card {
+  padding: 18px;
+}
+
+.activity-calendar-heading,
+.activity-status,
+.activity-empty {
+  font-size: 10px;
+}
+
+.milestone {
+  padding: 15px 17px;
+}
+
+.milestone-label {
+  font-size: 9px;
+}
+
+.milestone-content h3 {
+  font-size: 14px;
+}
+
+.milestone-organization,
+.milestone-description {
+  font-size: 10px;
+}
+
+.site-footer {
+  font-size: 9px;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 950px) {
+  .site-shell {
+    width: min(790px, calc(100% - 40px));
+  }
+
+  .page-grid {
+    grid-template-columns: minmax(0, 1fr) 280px;
+    gap: 16px;
+  }
+
+  .hero-section {
+    padding: 29px 25px;
+  }
+
+  .project-card {
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .site-shell {
+    width: min(560px, calc(100% - 32px));
+  }
+
+  .site-header {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    padding: 13px 0 10px;
+  }
+
+  .wordmark {
+    min-width: 0;
+  }
+
+  .main-nav {
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: 20px;
+    overflow-x: auto;
+    padding: 0 0 3px;
+    scrollbar-width: none;
+    white-space: nowrap;
+  }
+
+  .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .main-nav a {
+    flex: 0 0 auto;
+    font-size: 11px;
+  }
+
+  .header-github {
+    justify-self: end;
+    padding: 9px 11px;
+  }
+
+  .page-grid {
+    padding-top: 14px;
+  }
+
+  .hero-section {
+    padding: 25px 22px 23px;
+  }
+
+  .hero-description {
+    font-size: 13px;
+  }
+
+  .section-heading h2 {
+    font-size: 29px;
+  }
+
+  .section-note {
+    font-size: 11px;
+  }
+
+  .project-card {
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr);
+  }
+
+  .project-art {
+    min-height: 220px;
+    height: 100%;
+  }
+
+  .project-copy {
+    padding: 14px;
+  }
+
+  .project-copy h3 {
+    font-size: 16px;
+  }
+
+  .project-summary {
+    font-size: 10px;
+  }
+
+  .project-details {
+    min-height: 0;
+    font-size: 9px;
+  }
+
+  .activity-section {
+    order: 4;
+    width: 100%;
+    margin-top: 24px;
+  }
+
+  .milestones-section {
+    order: 5;
+  }
+
+  .closing-card {
+    order: 6;
+  }
+}
+
+@media (max-width: 440px) {
+  .site-shell {
+    width: calc(100% - 24px);
+  }
+
+  .site-header {
+    gap: 9px 8px;
+  }
+
+  .main-nav {
+    gap: 17px;
+  }
+
+  .hero-section h1 {
+    font-size: clamp(39px, 11vw, 45px);
+  }
+
+  .project-card {
+    display: block;
+  }
+
+  .project-art {
+    height: 132px;
+    min-height: 0;
+  }
+
+  .project-copy {
+    padding: 15px;
+  }
+
+  .project-details {
+    font-size: 10px;
+  }
+
+  .activity-card {
+    padding: 13px;
+  }
+}
+
+@media (hover: none) {
+  .project-card:hover,
+  .header-github:hover,
+  .linkedin-card:hover,
+  .button:hover {
+    transform: none;
+  }
+}

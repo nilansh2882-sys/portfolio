@@ -1,14 +1,9 @@
 {
-  "updatedAt": "2026-12-23T14:09:52.166Z",
+  "updatedAt": "2026-12-24T08:57:26.216Z",
   "github": {
     "username": "nilansh2882-sys",
-    "total": 67,
+    "total": 73,
     "contributions": [
-      {
-        "date": "2025-12-23",
-        "count": 0,
-        "level": 0
-      },
       {
         "date": "2025-12-24",
         "count": 0,
@@ -227,7 +222,7 @@
       {
         "date": "2026-02-05",
         "count": 4,
-        "level": 2
+        "level": 4
       },
       {
         "date": "2026-02-06",
@@ -302,7 +297,7 @@
       {
         "date": "2026-02-20",
         "count": 3,
-        "level": 1
+        "level": 3
       },
       {
         "date": "2026-02-21",
@@ -532,7 +527,7 @@
       {
         "date": "2026-04-07",
         "count": 2,
-        "level": 1
+        "level": 2
       },
       {
         "date": "2026-04-08",
@@ -1292,7 +1287,7 @@
       {
         "date": "2026-09-06",
         "count": 2,
-        "level": 1
+        "level": 2
       },
       {
         "date": "2026-09-07",
@@ -1312,7 +1307,7 @@
       {
         "date": "2026-09-10",
         "count": 2,
-        "level": 1
+        "level": 2
       },
       {
         "date": "2026-09-11",
@@ -1562,27 +1557,27 @@
       {
         "date": "2026-10-30",
         "count": 2,
-        "level": 1
+        "level": 2
       },
       {
         "date": "2026-10-31",
         "count": 4,
-        "level": 2
+        "level": 4
       },
       {
         "date": "2026-11-01",
         "count": 2,
-        "level": 1
+        "level": 2
       },
       {
         "date": "2026-11-02",
         "count": 2,
-        "level": 1
+        "level": 2
       },
       {
         "date": "2026-11-03",
         "count": 4,
-        "level": 2
+        "level": 4
       },
       {
         "date": "2026-11-04",
@@ -1827,12 +1822,17 @@
       {
         "date": "2026-12-22",
         "count": 3,
-        "level": 1
+        "level": 3
       },
       {
         "date": "2026-12-23",
-        "count": 12,
+        "count": 18,
         "level": 4
+      },
+      {
+        "date": "2026-12-24",
+        "count": 0,
+        "level": 0
       }
     ]
   },
@@ -1843,13 +1843,8 @@
     "mediumSolved": 39,
     "hardSolved": 8,
     "streak": 11,
-    "activeDays": 61,
+    "activeDays": 60,
     "contributions": [
-      {
-        "date": "2025-12-23",
-        "count": 2,
-        "level": 1
-      },
       {
         "date": "2025-12-27",
         "count": 10,

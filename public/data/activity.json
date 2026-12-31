@@ -1,14 +1,9 @@
 {
-  "updatedAt": "2026-12-30T09:28:08.976Z",
+  "updatedAt": "2026-12-31T09:32:32.345Z",
   "github": {
     "username": "nilansh2882-sys",
     "total": 839,
     "contributions": [
-      {
-        "date": "2025-12-30",
-        "count": 0,
-        "level": 0
-      },
       {
         "date": "2025-12-31",
         "count": 0,
@@ -1833,6 +1828,11 @@
         "date": "2026-12-30",
         "count": 758,
         "level": 4
+      },
+      {
+        "date": "2026-12-31",
+        "count": 0,
+        "level": 0
       }
     ]
   },
@@ -1843,13 +1843,8 @@
     "mediumSolved": 46,
     "hardSolved": 10,
     "streak": 11,
-    "activeDays": 62,
+    "activeDays": 61,
     "contributions": [
-      {
-        "date": "2025-12-30",
-        "count": 2,
-        "level": 1
-      },
       {
         "date": "2026-01-05",
         "count": 5,
